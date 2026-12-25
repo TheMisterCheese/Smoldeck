@@ -9,6 +9,24 @@ onboard_led = machine.Pin("LED", machine.Pin.OUT)
 serial_listener = uselect.poll()
 serial_listener.register(sys.stdin, uselect.POLLIN)
 
+
+try:
+    flashcard_data = open("flashcards.json", "r")
+
+except OSError:
+
+    flashcard_data = open("flashcards.json", "w")
+    placeholder_data = [
+        {
+            "id": 1,
+            "front": "yo",
+            "back": "yo"
+        }
+    ]
+    flashcard_data.write(json.dumps(placeholder_data))
+    flashcard_data.close()
+
+
 while True:
     if serial_listener.poll(0):
 
@@ -21,8 +39,11 @@ while True:
 
             if command == "yo":
 
-                for i in range(3):
+                for i in range(8):
                     onboard_led.toggle()
-                    time.sleep(1)
-            
-            print("received!!!!", incoming)
+                    time.sleep(0.3)
+
+            if command == "getFlashC":
+                payload = open("flashcards.json", "r")
+                print(payload.read())
+                payload.close()
